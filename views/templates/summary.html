@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}หน้าสรุปผล - Rumor Tracking System{% endblock %}
+
+{% block content %}
+<h1>หน้าสรุปผล</h1>
+
+<!-- ข่าว panic -->
+<div class="card">
+	<h2>ข่าวลือที่เข้าสู่สถานะ <span class="badge badge-panic">PANIC</span></h2>
+	{% if panic_rumours %}
+	<table>
+		<thead>
+			<tr>
+				<th>รหัส</th>
+				<th>หัวข้อข่าว</th>
+				<th>แหล่งที่มา</th>
+				<th>จำนวนรายงาน</th>
+				<th>คะแนนความน่าเชื่อถือ</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for r in panic_rumours %}
+			<tr>
+				<td>{{ r.rumour_id }}</td>
+				<td>{{ r.title }}</td>
+				<td>{{ r.source }}</td>
+				<td><strong>{{ r.report_count }}</strong></td>
+				<td>{{ r.credibility_score }}</td>
+				<td><a href="/rumour/{{ r.rumour_id }}" class="btn btn-primary">ดูรายละเอียด</a></td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<p>ไม่มีข่าวลือที่เข้าสู่สถานะ panic</p>
+	{% endif %}
+</div>
+
+<!-- ข่าวที่ verified แล้ว -->
+<div class="card">
+	<h2>ข่าวลือที่ถูกตรวจสอบแล้ว</h2>
+	{% if verified_rumours %}
+	<table>
+		<thead>
+			<tr>
+				<th>รหัส</th>
+				<th>หัวข้อข่าว</th>
+				<th>แหล่งที่มา</th>
+				<th>ผลการตรวจสอบ</th>
+				<th>จำนวนรายงาน</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for r in verified_rumours %}
+			<tr>
+				<td>{{ r.rumour_id }}</td>
+				<td>{{ r.title }}</td>
+				<td>{{ r.source }}</td>
+				<td>
+					{% if r.verification == 'true' %}
+						<span class="badge badge-true">ข้อมูลจริง</span>
+					{% else %}
+						<span class="badge badge-false">ข้อมูลเท็จ</span>
+					{% endif %}
+				</td>
+				<td>{{ r.report_count }}</td>
+				<td><a href="/rumour/{{ r.rumour_id }}" class="btn btn-primary">ดูรายละเอียด</a></td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<p>ยังไม่มีข่าวลือที่ถูกตรวจสอบ</p>
+	{% endif %}
+</div>
+{% endblock %}

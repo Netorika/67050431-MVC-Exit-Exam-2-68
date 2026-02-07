@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}หน้ารวมข่าวลือ - Rumor Tracking System{% endblock %}
+
+{% block content %}
+<h1>หน้ารวมข่าวลือทั้งหมด</h1>
+
+<div class="card">
+	<form method="GET" action="/" style="margin-bottom: 1rem;">
+		<label for="sort">เรียงลำดับตาม: </label>
+		<select name="sort" id="sort" onchange="this.form.submit()">
+			<option value="report_count" {% if sort_by == 'report_count' %}selected{% endif %}>จำนวนรายงาน (มาก→น้อย)</option>
+			<option value="credibility" {% if sort_by == 'credibility' %}selected{% endif %}>คะแนนความน่าเชื่อถือ (มาก→น้อย)</option>
+		</select>
+	</form>
+
+	<table>
+		<thead>
+			<tr>
+				<th>รหัส</th>
+				<th>หัวข้อข่าว</th>
+				<th>แหล่งที่มา</th>
+				<th>วันที่สร้าง</th>
+				<th>คะแนนความน่าเชื่อถือ</th>
+				<th>จำนวนรายงาน</th>
+				<th>สถานะ</th>
+				<th>การตรวจสอบ</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for r in rumours %}
+			<tr>
+				<td>{{ r.rumour_id }}</td>
+				<td>{{ r.title }}</td>
+				<td>{{ r.source }}</td>
+				<td>{{ r.created_date }}</td>
+				<td>{{ r.credibility_score }}</td>
+				<td><strong>{{ r.report_count }}</strong></td>
+				<td>
+					{% if r.status == 'panic' %}
+						<span class="badge badge-panic">PANIC</span>
+					{% else %}
+						<span class="badge badge-normal">ปกติ</span>
+					{% endif %}
+				</td>
+				<td>
+					{% if r.verification == 'true' %}
+						<span class="badge badge-true">ข้อมูลจริง</span>
+					{% elif r.verification == 'false' %}
+						<span class="badge badge-false">ข้อมูลเท็จ</span>
+					{% else %}
+						<span class="badge badge-null">ยังไม่ตรวจสอบ</span>
+					{% endif %}
+				</td>
+				<td><a href="/rumour/{{ r.rumour_id }}" class="btn btn-primary">ดูรายละเอียด</a></td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}

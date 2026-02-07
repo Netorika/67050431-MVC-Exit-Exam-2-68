@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}รายละเอียดข่าวลือ #{{ rumour.rumour_id }} - Rumor Tracking System{% endblock %}
+
+{% block content %}
+<h1>หน้ารายละเอียดข่าวลือ</h1>
+
+<div class="card">
+	<h2>{{ rumour.title }}</h2>
+	<table>
+		<tr><th style="width:200px;">รหัสข่าวลือ</th><td>{{ rumour.rumour_id }}</td></tr>
+		<tr><th>แหล่งที่มา</th><td>{{ rumour.source }}</td></tr>
+		<tr><th>วันที่สร้าง</th><td>{{ rumour.created_date }}</td></tr>
+		<tr><th>คะแนนความน่าเชื่อถือ</th><td>{{ rumour.credibility_score }}</td></tr>
+		<tr>
+			<th>สถานะ</th>
+			<td>
+				{% if rumour.status == 'panic' %}
+					<span class="badge badge-panic">PANIC</span>
+				{% else %}
+					<span class="badge badge-normal">ปกติ</span>
+				{% endif %}
+			</td>
+		</tr>
+		<tr>
+			<th>การตรวจสอบ</th>
+			<td>
+				{% if rumour.verification == 'true' %}
+					<span class="badge badge-true">ข้อมูลจริง</span>
+				{% elif rumour.verification == 'false' %}
+					<span class="badge badge-false">ข้อมูลเท็จ</span>
+				{% else %}
+					<span class="badge badge-null">ยังไม่ตรวจสอบ</span>
+				{% endif %}
+			</td>
+		</tr>
+		<tr><th>จำนวนรายงาน</th><td><strong>{{ rumour.report_count }}</strong></td></tr>
+	</table>
+</div>
+
+<!-- ฟอร์มรายงาน (ถ้ายังไม่ verified) -->
+{% if rumour.verification is none %}
+<div class="card">
+	<h3>รายงานข่าวลือนี้</h3>
+	<form method="POST" action="/rumour/{{ rumour.rumour_id }}/report">
+		<div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+			<div>
+				<label>ผู้รายงาน:</label><br>
+				<select name="reporter_id" required>
+					<option value="">-- เลือกผู้ใช้ --</option>
+					{% for u in users %}
+					<option value="{{ u.user_id }}">{{ u.name }} ({{ u.role }})</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label>ประเภทรายงาน:</label><br>
+				<select name="report_type" required>
+					<option value="">-- เลือกประเภท --</option>
+					<option value="distortion">บิดเบือน</option>
+					<option value="incitement">ปลุกปั่น</option>
+					<option value="misinformation">ข้อมูลเท็จ</option>
+				</select>
+			</div>
+			<div>
+				<button type="submit" class="btn btn-danger">ส่งรายงาน</button>
+			</div>
+		</div>
+	</form>
+</div>
+{% else %}
+<div class="card">
+	<p><strong>ข่าวลือนี้ถูกตรวจสอบแล้ว ไม่สามารถรายงานเพิ่มได้</strong></p>
+</div>
+{% endif %}
+
+<!-- ปุ่ม verify (ถ้ายังไม่ verified) -->
+{% if rumour.verification is none %}
+<div class="card">
+	<h3>ตรวจสอบข่าวลือ (ผู้ตรวจสอบ)</h3>
+	<form method="POST" action="/rumour/{{ rumour.rumour_id }}/verify" style="display: flex; gap: 1rem;">
+		<button type="submit" name="verification" value="true" class="btn btn-success">ยืนยัน: ข้อมูลจริง</button>
+		<button type="submit" name="verification" value="false" class="btn btn-danger">ยืนยัน: ข้อมูลเท็จ</button>
+	</form>
+</div>
+{% endif %}
+
+<!-- ตาราง reports -->
+<div class="card">
+	<h3>รายการรายงานทั้งหมด ({{ reports|length }} รายการ)</h3>
+	{% if reports %}
+	<table>
+		<thead>
+			<tr>
+				<th>ผู้รายงาน</th>
+				<th>วันที่รายงาน</th>
+				<th>ประเภท</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for rp in reports %}
+			<tr>
+				<td>{{ rp.reporter_name }}</td>
+				<td>{{ rp.report_date }}</td>
+				<td>
+					{% if rp.report_type == 'distortion' %}บิดเบือน
+					{% elif rp.report_type == 'incitement' %}ปลุกปั่น
+					{% elif rp.report_type == 'misinformation' %}ข้อมูลเท็จ
+					{% endif %}
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<p>ยังไม่มีรายงาน</p>
+	{% endif %}
+</div>
+
+<a href="/" class="btn btn-secondary">กลับหน้ารวม</a>
+{% endblock %}
